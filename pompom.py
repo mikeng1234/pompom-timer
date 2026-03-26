@@ -1,5 +1,5 @@
 """
-PomPom Timer — Cute always-on-top Pomodoro OSD for Windows.
+PomPom Timer — Always-on-top Pomodoro OSD for Windows.
 Usage: python pompom.py
 Drag the window to reposition. Right-click for mode menu.
 """
@@ -38,14 +38,14 @@ MODES = {
     "long_break":  {"duration": 15 * 60, "label": "Long Break",  "bg": "#339AF0", "accent": "#228BE6", "ring": "#D0EBFF"},
 }
 
-WINDOW_SIZE = 220
-RING_PADDING = 18
-RING_WIDTH = 10
+WINDOW_SIZE = 154
+RING_PADDING = 12
+RING_WIDTH = 7
 
 
 # ── Sound generation ────────────────────────────────────
 def _generate_chime_wav(path):
-    """Generate a cute ascending chime as a .wav file."""
+    """Generate an ascending chime as a .wav file."""
     sample_rate = 44100
     duration_per_note = 0.25
     frequencies = [523.25, 659.25, 783.99, 1046.50]  # C5 E5 G5 C6
@@ -146,20 +146,20 @@ class PomPomTimer:
 
         # Mascot
         self.mascot = self.canvas.create_text(
-            WINDOW_SIZE // 2, 48,
-            text="🍅", font=("Segoe UI Emoji", 22), fill="white"
+            WINDOW_SIZE // 2, 30,
+            text="🍅", font=("Segoe UI Emoji", 14), fill="white"
         )
 
         # Time display
         self.time_text = self.canvas.create_text(
             WINDOW_SIZE // 2, WINDOW_SIZE // 2 + 2,
-            text="25:00", font=("Segoe UI", 30, "bold"), fill="white"
+            text="25:00", font=("Segoe UI", 20, "bold"), fill="white"
         )
 
         # Label
         self.label_text = self.canvas.create_text(
-            WINDOW_SIZE // 2, WINDOW_SIZE // 2 + 32,
-            text=cfg["label"], font=("Segoe UI", 9, "bold"), fill="white",
+            WINDOW_SIZE // 2, WINDOW_SIZE // 2 + 22,
+            text=cfg["label"], font=("Segoe UI", 7, "bold"), fill="white",
             stipple=""  # placeholder
         )
 
@@ -168,8 +168,8 @@ class PomPomTimer:
 
         # Start/Pause button area (bottom)
         self.btn_text = self.canvas.create_text(
-            WINDOW_SIZE // 2, WINDOW_SIZE - 32,
-            text="▶  START", font=("Segoe UI", 10, "bold"), fill="white"
+            WINDOW_SIZE // 2, WINDOW_SIZE - 22,
+            text="▶  START", font=("Segoe UI", 7, "bold"), fill="white"
         )
 
         # Single click handler — distinguishes drag from click via movement threshold
@@ -212,17 +212,17 @@ class PomPomTimer:
     def _draw_dots(self):
         """Draw 4 session dots near the bottom."""
         self.dot_ids = []
-        dot_y = WINDOW_SIZE - 55
-        total_w = 4 * 8 + 3 * 6  # 4 dots of 8px, 3 gaps of 6px
+        dot_y = WINDOW_SIZE - 38
+        total_w = 4 * 6 + 3 * 4  # 4 dots of 6px, 3 gaps of 4px
         start_x = (WINDOW_SIZE - total_w) / 2
 
         for i in range(4):
-            x = start_x + i * 14
+            x = start_x + i * 10
             fill = "white" if i < (self.pomodoro_count % 4) else ""
             outline = "white"
             d = self.canvas.create_oval(
-                x, dot_y, x + 8, dot_y + 8,
-                fill=fill, outline=outline, width=1.5
+                x, dot_y, x + 6, dot_y + 6,
+                fill=fill, outline=outline, width=1
             )
             self.dot_ids.append(d)
 
@@ -334,8 +334,8 @@ class PomPomTimer:
         if self._dragged:
             return
         # Check if click is near the bottom button text
-        bx, by = WINDOW_SIZE // 2, WINDOW_SIZE - 32
-        if abs(event.x - bx) < 55 and abs(event.y - by) < 14:
+        bx, by = WINDOW_SIZE // 2, WINDOW_SIZE - 22
+        if abs(event.x - bx) < 40 and abs(event.y - by) < 10:
             self.toggle_timer()
 
     def _show_menu(self, event):

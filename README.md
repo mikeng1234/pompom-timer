@@ -1,6 +1,6 @@
 # 🍅 PomPom Timer
 
-A cute, always-on-top Pomodoro timer for Windows with media control.
+A minimal, always-on-top Pomodoro timer for Windows with media control.
 
 ![Python](https://img.shields.io/badge/Python-3.8+-blue?logo=python&logoColor=white)
 ![Platform](https://img.shields.io/badge/Platform-Windows-0078D6?logo=windows&logoColor=white)
