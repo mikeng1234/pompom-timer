@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PomPom Timer</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg-work: #ff6b6b;
+    --bg-short: #51cf66;
+    --bg-long: #339af0;
+    --surface: rgba(255,255,255,0.15);
+    --surface-hover: rgba(255,255,255,0.25);
+  }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    background: var(--bg-work);
+    transition: background 0.6s ease;
+    overflow: hidden;
+    user-select: none;
+  }
+
+  body.short-break { background: var(--bg-short); }
+  body.long-break  { background: var(--bg-long); }
+
+  .container {
+    text-align: center;
+    color: #fff;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Title */
+  .title {
+    font-size: 1.4rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    opacity: 0.9;
+  }
+
+  .mascot {
+    font-size: 3.5rem;
+    margin-bottom: 4px;
+    animation: bounce 2s ease-in-out infinite;
+    display: inline-block;
+  }
+
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+
+  /* Mode tabs */
+  .modes {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    margin-bottom: 28px;
+  }
+
+  .mode-btn {
+    background: var(--surface);
+    border: none;
+    color: #fff;
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: 700;
+    padding: 8px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .mode-btn:hover { background: var(--surface-hover); }
+  .mode-btn.active { background: rgba(0,0,0,0.2); }
+
+  /* Timer ring */
+  .timer-wrapper {
+    position: relative;
+    width: 280px;
+    height: 280px;
+    margin: 0 auto 32px;
+  }
+
+  .timer-ring {
+    transform: rotate(-90deg);
+    width: 280px;
+    height: 280px;
+  }
+
+  .timer-ring-bg {
+    fill: none;
+    stroke: rgba(255,255,255,0.2);
+    stroke-width: 8;
+  }
+
+  .timer-ring-progress {
+    fill: none;
+    stroke: #fff;
+    stroke-width: 8;
+    stroke-linecap: round;
+    stroke-dasharray: 791.68;
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset 0.5s linear;
+  }
+
+  .timer-display {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .time {
+    font-size: 4.5rem;
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: 2px;
+  }
+
+  .label {
+    font-size: 0.95rem;
+    font-weight: 700;
+    opacity: 0.8;
+    margin-top: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  /* Controls */
+  .controls {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 24px;
+  }
+
+  .btn-main {
+    background: #fff;
+    border: none;
+    color: inherit;
+    font-family: inherit;
+    font-size: 1.3rem;
+    font-weight: 900;
+    padding: 14px 52px;
+    border-radius: 14px;
+    cursor: pointer;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    transition: transform 0.15s, box-shadow 0.15s;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+  }
+
+  body              .btn-main { color: var(--bg-work); }
+  body.short-break  .btn-main { color: var(--bg-short); }
+  body.long-break   .btn-main { color: var(--bg-long); }
+
+  .btn-main:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(0,0,0,0.2); }
+  .btn-main:active { transform: translateY(0); }
+
+  .btn-icon {
+    background: var(--surface);
+    border: none;
+    color: #fff;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    font-size: 1.2rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s;
+  }
+
+  .btn-icon:hover { background: var(--surface-hover); }
+
+  /* Session dots */
+  .sessions {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    margin-bottom: 16px;
+  }
+
+  .dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.3);
+    transition: background 0.3s;
+  }
+
+  .dot.filled { background: #fff; }
+
+  /* Notification banner */
+  .notification {
+    position: fixed;
+    top: -80px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #fff;
+    color: #333;
+    padding: 16px 32px;
+    border-radius: 16px;
+    font-weight: 700;
+    font-size: 1.1rem;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.2);
+    transition: top 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    z-index: 100;
+    white-space: nowrap;
+  }
+
+  .notification.show { top: 24px; }
+
+  /* Particles */
+  .particles {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 0;
+  }
+
+  .particle {
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.1);
+    animation: float linear infinite;
+  }
+
+  @keyframes float {
+    0%   { transform: translateY(100vh) scale(0); opacity: 0; }
+    10%  { opacity: 1; }
+    90%  { opacity: 1; }
+    100% { transform: translateY(-10vh) scale(1); opacity: 0; }
+  }
+
+  /* Shake when done */
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    10%, 30%, 50%, 70%, 90% { transform: translateX(-4px); }
+    20%, 40%, 60%, 80% { transform: translateX(4px); }
+  }
+
+  .shake { animation: shake 0.6s ease-in-out; }
+</style>
+</head>
+<body>
+  <!-- Floating particles -->
+  <div class="particles" id="particles"></div>
+
+  <!-- Notification banner -->
+  <div class="notification" id="notification"></div>
+
+  <div class="container">
+    <div class="mascot">🍅</div>
+    <div class="title">PomPom Timer</div>
+
+    <!-- Mode tabs -->
+    <div class="modes">
+      <button class="mode-btn active" data-mode="work">Focus</button>
+      <button class="mode-btn" data-mode="short">Short Break</button>
+      <button class="mode-btn" data-mode="long">Long Break</button>
+    </div>
+
+    <!-- Timer ring -->
+    <div class="timer-wrapper">
+      <svg class="timer-ring" viewBox="0 0 280 280">
+        <circle class="timer-ring-bg" cx="140" cy="140" r="126"/>
+        <circle class="timer-ring-progress" id="progress" cx="140" cy="140" r="126"/>
+      </svg>
+      <div class="timer-display">
+        <div class="time" id="time">25:00</div>
+        <div class="label" id="label">Focus Time</div>
+      </div>
+    </div>
+
+    <!-- Controls -->
+    <div class="controls">
+      <button class="btn-icon" id="resetBtn" title="Reset">↺</button>
+      <button class="btn-main" id="startBtn">Start</button>
+      <button class="btn-icon" id="skipBtn" title="Skip">⏭</button>
+    </div>
+
+    <!-- Session dots -->
+    <div class="sessions" id="sessions">
+      <div class="dot"></div>
+      <div class="dot"></div>
+      <div class="dot"></div>
+      <div class="dot"></div>
+    </div>
+  </div>
+
+<script>
+// ── Config ──
+const DURATIONS = { work: 25 * 60, short: 5 * 60, long: 15 * 60 };
+const LABELS    = { work: 'Focus Time', short: 'Short Break', long: 'Long Break' };
+const CIRCUMFERENCE = 2 * Math.PI * 126; // ~791.68
+
+// ── State ──
+let mode          = 'work';
+let totalSeconds  = DURATIONS[mode];
+let remaining     = totalSeconds;
+let running       = false;
+let interval      = null;
+let pomodoroCount = 0;
+
+// ── DOM ──
+const timeEl     = document.getElementById('time');
+const labelEl    = document.getElementById('label');
+const progressEl = document.getElementById('progress');
+const startBtn   = document.getElementById('startBtn');
+const resetBtn   = document.getElementById('resetBtn');
+const skipBtn    = document.getElementById('skipBtn');
+const sessions   = document.getElementById('sessions');
+const notifEl    = document.getElementById('notification');
+const modeBtns   = document.querySelectorAll('.mode-btn');
+
+progressEl.style.strokeDasharray  = CIRCUMFERENCE;
+progressEl.style.strokeDashoffset = 0;
+
+// ── Particles ──
+(function spawnParticles() {
+  const container = document.getElementById('particles');
+  for (let i = 0; i < 15; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    const size = Math.random() * 30 + 10;
+    p.style.width  = size + 'px';
+    p.style.height = size + 'px';
+    p.style.left   = Math.random() * 100 + '%';
+    p.style.animationDuration = (Math.random() * 15 + 10) + 's';
+    p.style.animationDelay    = (Math.random() * 10) + 's';
+    container.appendChild(p);
+  }
+})();
+
+// ── Audio: cute chime using Web Audio API ──
+function playChime() {
+  const ctx = new (window.AudioContext || window.webkitAudioContext)();
+
+  const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+  const startTimes = [0, 0.15, 0.30, 0.45];
+
+  notes.forEach((freq, i) => {
+    const osc  = ctx.createOscillator();
+    const gain = ctx.createGain();
+
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, ctx.currentTime + startTimes[i]);
+
+    gain.gain.setValueAtTime(0, ctx.currentTime + startTimes[i]);
+    gain.gain.linearRampToValueAtTime(0.3, ctx.currentTime + startTimes[i] + 0.05);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + startTimes[i] + 0.8);
+
+    osc.connect(gain).connect(ctx.destination);
+    osc.start(ctx.currentTime + startTimes[i]);
+    osc.stop(ctx.currentTime + startTimes[i] + 0.8);
+  });
+
+  // Second arpeggio (repeat for emphasis)
+  setTimeout(() => {
+    const ctx2 = new (window.AudioContext || window.webkitAudioContext)();
+    notes.forEach((freq, i) => {
+      const osc  = ctx2.createOscillator();
+      const gain = ctx2.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, ctx2.currentTime + startTimes[i]);
+      gain.gain.setValueAtTime(0, ctx2.currentTime + startTimes[i]);
+      gain.gain.linearRampToValueAtTime(0.25, ctx2.currentTime + startTimes[i] + 0.05);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx2.currentTime + startTimes[i] + 1.0);
+      osc.connect(gain).connect(ctx2.destination);
+      osc.start(ctx2.currentTime + startTimes[i]);
+      osc.stop(ctx2.currentTime + startTimes[i] + 1.0);
+    });
+  }, 900);
+}
+
+// ── Display helpers ──
+function updateDisplay() {
+  const m = Math.floor(remaining / 60);
+  const s = remaining % 60;
+  timeEl.textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+
+  const fraction = 1 - (remaining / totalSeconds);
+  progressEl.style.strokeDashoffset = CIRCUMFERENCE * (1 - fraction);
+
+  document.title = `${timeEl.textContent} — ${LABELS[mode]}`;
+}
+
+function setMode(newMode, autoStart = false) {
+  mode = newMode;
+  totalSeconds = DURATIONS[mode];
+  remaining = totalSeconds;
+  running = false;
+  clearInterval(interval);
+  startBtn.textContent = 'Start';
+
+  document.body.className = mode === 'short' ? 'short-break' : mode === 'long' ? 'long-break' : '';
+  labelEl.textContent = LABELS[mode];
+
+  modeBtns.forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+  updateDisplay();
+
+  if (autoStart) toggleTimer();
+}
+
+function updateDots() {
+  const dots = sessions.querySelectorAll('.dot');
+  dots.forEach((d, i) => d.classList.toggle('filled', i < pomodoroCount % 4));
+}
+
+function showNotification(msg) {
+  notifEl.textContent = msg;
+  notifEl.classList.add('show');
+  document.querySelector('.timer-wrapper').classList.add('shake');
+  setTimeout(() => {
+    notifEl.classList.remove('show');
+    document.querySelector('.timer-wrapper').classList.remove('shake');
+  }, 3500);
+}
+
+// ── Timer logic ──
+function tick() {
+  if (remaining <= 0) {
+    clearInterval(interval);
+    running = false;
+    startBtn.textContent = 'Start';
+    playChime();
+
+    if (mode === 'work') {
+      pomodoroCount++;
+      updateDots();
+      if (pomodoroCount % 4 === 0) {
+        showNotification('🎉 Great job! Time for a long break!');
+        setTimeout(() => setMode('long', true), 1500);
+      } else {
+        showNotification('✨ Nice focus! Take a short break!');
+        setTimeout(() => setMode('short', true), 1500);
+      }
+    } else {
+      showNotification('🍅 Break over! Let\'s focus!');
+      setTimeout(() => setMode('work', true), 1500);
+    }
+    return;
+  }
+  remaining--;
+  updateDisplay();
+}
+
+function toggleTimer() {
+  if (running) {
+    clearInterval(interval);
+    running = false;
+    startBtn.textContent = 'Start';
+  } else {
+    running = true;
+    startBtn.textContent = 'Pause';
+    interval = setInterval(tick, 1000);
+  }
+}
+
+// ── Events ──
+startBtn.addEventListener('click', toggleTimer);
+
+resetBtn.addEventListener('click', () => {
+  clearInterval(interval);
+  running = false;
+  remaining = totalSeconds;
+  startBtn.textContent = 'Start';
+  updateDisplay();
+});
+
+skipBtn.addEventListener('click', () => {
+  clearInterval(interval);
+  running = false;
+  remaining = 0;
+  tick();
+});
+
+modeBtns.forEach(btn => {
+  btn.addEventListener('click', () => setMode(btn.dataset.mode));
+});
+
+// Keyboard shortcut: Space to toggle
+document.addEventListener('keydown', (e) => {
+  if (e.code === 'Space') { e.preventDefault(); toggleTimer(); }
+});
+
+// Init
+updateDisplay();
+updateDots();
+</script>
+</body>
+</html>
